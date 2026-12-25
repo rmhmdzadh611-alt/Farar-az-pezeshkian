@@ -1,0 +1,8 @@
+{
+  "appId": "com.example.pezeshkianescape",
+  "appName": "فرار از پزشکیان",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
