@@ -23,8 +23,8 @@ svg{width:1.15em;height:1.15em;fill:currentColor;flex:none}
 .helpBtn{font:.47em V;margin-top:1.36em;gap:.36em;background:linear-gradient(#244875e8,#132c52ef);border:2px solid #8dc7ff94;border-radius:2em;padding:.32em 1em;box-shadow:0 3px #08142c, inset 0 2px #bddaff21;text-shadow:0 2px 1px #0a1426}
 .helpBtn svg{color:#abeaff}
 .controls{position:fixed;left:var(--edge);top:max(var(--p),env(safe-area-inset-top));display:flex;align-items:center;gap:calc(var(--s)*.22);direction:ltr;z-index:20}
-
-
+body.fs-fallback{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+#full[aria-pressed="true"]{background:linear-gradient(#2d6ca0e6,#12355ef2);border-color:#fff}
 .circle,.glass{background:linear-gradient(#21446ac9,#0c1c3aef);border:2px solid #c0e6ffac;box-shadow:0 3px 0 #09162bab,inset 0 2px 2px #e8f8ff29,0 4px 12px #090d2030}
 .circle{width:var(--s);height:var(--s);border-radius:50%;font-size:calc(var(--s)*.46);text-shadow:0 2px #081731}
 #best{position:absolute;bottom:var(--p);left:var(--edge);border-radius:50px;padding:6px 16px;font:16px V;display:flex;align-items:center;gap:8px}
@@ -290,8 +290,8 @@ body:has(#hud[hidden]) .controls{left:calc(10px + env(safe-area-inset-left))!imp
 <symbol id="play" viewBox="0 0 24 24"><path d="M4 4Q4 0 8 2L21 10Q24 12 21 14L8 22Q4 24 4 20Z"/></symbol>
 <symbol id="vol" viewBox="0 0 24 24"><path d="M2 8H6L12 3Q13 2 13 4V20Q13 22 12 21L6 16H2Z"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.3"/></symbol>
 <symbol id="mute" viewBox="0 0 24 24"><path d="M2 8H6L12 3Q13 2 13 4V20Q13 22 12 21L6 16H2Z"/><path d="M16 9L22 15M16 15L22 9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></symbol>
-
-
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4V9H4M20 9H15V4M15 20V15H20M4 15H9V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></symbol>
 <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8"/><path d="M9 8Q9.5 6.2 12 6Q15.4 6 15 9Q15 10.3 12.5 12Q12 12.4 12 13.7M12 17.4v.1" fill="none" stroke="#15305b" stroke-linecap="round" stroke-width="2.6"/></symbol>
 <symbol id="cup" viewBox="0 0 24 24"><path d="M5 2H19V4H23C23 10 21 13 16 13L13 15V19L18 20V22H6V20L11 19V15L8 13Q1 13 1 4H5ZM5 6H3Q3 10 6 10ZM19 6L18 10Q21 10 21 6Z" fill-rule="evenodd"/></symbol>
 <symbol id="flame" viewBox="0 0 24 24"><path d="M12 23C0 22 1 12 7 6L8 11Q13 6 11 0Q19 4 17 12L20 8C26 21 15 23 12 23Z"/><path d="M12 23Q6 22 12 14Q19 22 12 23Z" fill="white"/></symbol>
@@ -1270,16 +1270,16 @@ function clear(x,z,u,v,r=0,all=blocks){
  return true
 }
 function move(o,dx,dz,r=.32){
- let x=clamp(o.x+dx,-14.1,14.1),z=clamp(o.z+dz,-24.58,11.1)
+ let x=clamp(o.x+dx,-21.1,21.1),z=clamp(o.z+dz,-24.58,29.1)
  if(free(x,o.z,r))o.x=x
  if(free(o.x,z,r))o.z=z
 }
-const nx=73,nz=94,grid=new Uint8Array(nx*nz),from=new Int32Array(grid.length),queue=new Int32Array(grid.length)
-function gx(i){return (i%nx)*.4-14.4}
+const nx=108,nz=137,grid=new Uint8Array(nx*nz),from=new Int32Array(grid.length),queue=new Int32Array(grid.length)
+function gx(i){return (i%nx)*.4-21.4}
 function gz(i){return floor(i/nx)*.4-25}
 function navigation(){for(let i=0;i<grid.length;i++)grid[i]=+(gz(i)>-24.6&&free(gx(i),gz(i),.36))}
 function nearest(x,z){
- let i=round((x+14.4)*2.5)+nx*round((z+25)*2.5)
+ let i=round((x+21.4)*2.5)+nx*round((z+25)*2.5)
  if(grid[i])return i
  let b=1e6,id
  for(let j=0;j<grid.length;j++)if(grid[j]){
@@ -1487,7 +1487,7 @@ function simulate(dt){
  e.a+=atan2(sin(angle-e.a),cos(angle-e.a))*min(1,dt*12)
  let sp=(2.55+active*.25+min(.55,(time-e.start)*.008))*(mobile?.91:1)*(1+.019*(level-1))*(1-.1*ease)*(time<rage?1.3:1)*(time<ai.tired?.45:1)*(ai.mode==='chase'?1:ai.mode==='patrol'?.55:.72)
  if(time>=ai.tired){
-  ai.st=clamp(ai.st+(ai.mode==='chase'?-6:12)*dt,0,100)
+  ai.st=clamp(ai.st+(ai.mode==='chase'?-6/(1+.01*(level-1)):12)*dt,0,100)
   if(ai.st<=0){ai.tired=time+2.8;ai.st=100;remark('وای نفسم برید... یه دقیقه وایسا!')}
  }
  if(!e.retreat.length||hypot(e.x-e.retreat.at(-1)[0],e.z-e.retreat.at(-1)[1])>.106)e.retreat.push([e.x,e.z])
@@ -1537,7 +1537,21 @@ const BLOCKS=['T..T','.SS.','C..C','PTTP','S.C.','.T.S','CC..','..SS','P..P','TC
 const WALLC=[0xffd798,0x73cacc,0xe9a5a0,0xb7d59b,0xc9b3e6,0xf0c27a]
 let cells=[],roomSpots=[[0,3]]
 // one big house: 4×3 rooms (6 to 12 used) and a yard in front of the exit
-const CW=7,RD=9,cellX=c=>(c-1.5)*CW,cellZ=r=>11-RD*(r+.5)
+const CW=7,RD=9,cellX=c=>(c-(big?2.5:1.5))*CW,cellZ=r=>(big?29:11)-RD*(r+.5)
+// levels 22–25: large hand-drawn houses, top row first; the hall is the middle of the third line
+const SHAPES=[['..##..','..##..','######','##..##','#....#'],['..##..','..##..','######','##..##','##..##'],['..##..','.####.','.####.','##..##','##..##'],['..##..','..##..','######','######','##..##']]
+var big=false
+function drawnPlan(rows){
+ const all=[];rows.forEach((line,k)=>[...line].forEach((ch,c)=>{if(ch==='#')all.push([c,4-k])}))
+ const hall=[[2,2],[3,2]],used=[...hall,...all.filter(([c,r])=>!(r===2&&(c===2||c===3)))]
+ doorSet=new Set([edgeKey(...hall)])
+ for(const a of used)for(const b of used){
+  const beside=a[1]===b[1]&&b[0]===a[0]+1,above=a[0]===b[0]&&b[1]===a[1]+1
+  // the middle wall splits the two wings below the hall
+  if(above||beside&&!(a[0]===2&&a[1]<2))doorSet.add(edgeKey(a,b))
+ }
+ return used
+}
 let doorSet=new Set()
 const edgeKey=(a,b)=>[a.join(),b.join()].sort().join('|')
 const ROOMS=[
@@ -1592,6 +1606,75 @@ function pickCells(n){
  for(let k=0;k<2&&spare.length;k++)doorSet.add(spare.splice(Math.floor(Math.random()*spare.length),1)[0])
  return used
 }
+// mirrored house: design the left half, copy it to the right. A wall splits the wings,
+// which meet only in the hall and in the yard, so there is always a big circle to run
+function halfLayouts(){
+ const all=[[1,0],[0,0],[0,1],[1,1],[0,2],[1,2]],E=[[0,1],[1,2],[2,4],[0,3],[3,5],[2,3],[4,5]],out=[]
+ for(let m=1;m<64;m+=2){
+  if(!(m&48))continue
+  for(let d=0;d<128;d++){
+   const on=E.filter((e,k)=>d>>k&1)
+   if(on.some(([a,b])=>!(m>>a&1&&m>>b&1)))continue
+   const seen=new Set([0]);for(let n=0;n<6;n++)for(const [a,b] of on){if(seen.has(a))seen.add(b);if(seen.has(b))seen.add(a)}
+   const used=[0,1,2,3,4,5].filter(k=>m>>k&1)
+   if(used.some(k=>!seen.has(k)))continue
+   // no dead ends (the hall and the yard count as ways out)
+   if(used.some(k=>on.filter(e=>e.includes(k)).length+(all[k][1]===2)+(k===0)<2))continue
+   // some versions also get one secret-like passage through the middle wall
+   for(const mid of [0,1,2])if(!mid||m>>(mid===1?3:5)&1)out.push({mid,cells:used.map(k=>all[k]),links:on.map(([a,b])=>[all[a],all[b]])})
+  }
+ }
+ return out.sort((a,b)=>a.cells.length-b.cells.length||a.mid-b.mid||b.links.length-a.links.length)
+}
+// left and right wings are picked separately; each level takes the pair least like the earlier ones
+let plans=null
+function makePlans(){
+ const list=halfLayouts(),flip=([c,r])=>[3-c,r],pairs=[],chosen=[]
+ for(const a of list)for(const b of list){
+  const cells=[[1,0],[2,0],...a.cells.slice(1),...b.cells.slice(1).map(flip)],doors=[edgeKey([1,0],[2,0]),...a.links.map(([u,v])=>edgeKey(u,v)),...b.links.map(([u,v])=>edgeKey(flip(u),flip(v)))]
+  if(a.mid)doors.push(edgeKey([1,a.mid],[2,a.mid]))
+  pairs.push({cells,doors,sig:[...cells.map(String),...doors]})
+ }
+ const diff=(p,q)=>p.sig.filter(x=>!q.sig.includes(x)).length+q.sig.filter(x=>!p.sig.includes(x)).length
+ for(const p of pairs)p.near=99
+ for(let n=0;n<25;n++){
+  const size=8+Math.round(n*4/24);let best=null
+  for(const p of pairs)if(p.cells.length===size&&(!best||p.near>best.near))best=p
+  chosen.push(best);for(const p of pairs)p.near=Math.min(p.near,diff(p,best))
+ }
+ return chosen
+}
+// levels 6–22: a random half shape, mirrored; more rooms as the level rises, no dead ends
+let shapes=null
+function mirrorShapes(){
+ if(shapes)return shapes
+ let seed=4242;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,done=[]
+ shapes=[]
+ for(let n=6;n<=22;n++){
+  const size=5+Math.round((n-6)/4);let best=null,score=-1
+  for(let t=0;t<3000&&score<4;t++){
+   const half=['2,2'],has=(c,r)=>half.includes(c+','+r),near=(c,r)=>[[c+1,r],[c-1,r],[c,r+1],[c,r-1]].filter(([a,b])=>a>=0&&a<3&&b>=0&&b<5)
+   while(half.length<size){const o=half.flatMap(k=>near(...k.split(',').map(Number))).filter(v=>!has(...v));half.push(String(o[Math.floor(rnd()*o.length)]))}
+   // a few dead ends on purpose: one per wing, two from level 14
+   const dead=half.filter(k=>{const [c,r]=k.split(',').map(Number)
+    return near(c,r).filter(v=>has(...v)).length+(r===4)+(c===2&&r>1)<2}).length
+   const ok=half.some(k=>k.endsWith(',4'))&&dead===(n<14?1:2)
+   if(!ok)continue
+   const d=Math.min(9,...done.map(o=>half.filter(k=>!o.includes(k)).length+o.filter(k=>!half.includes(k)).length))
+   if(d>score){score=d;best=half}
+  }
+  done.push(best)
+  shapes.push([4,3,2,1,0].map(r=>[0,1,2,3,4,5].map(c=>best.includes(Math.min(c,5-c)+','+r)?'#':'.').join('')))
+ }
+ return shapes
+}
+function chooseLayout(n){
+ big=n>=6
+ if(n>=23)return drawnPlan(SHAPES[[0,2,3][(n-23)%3]])
+ if(n>=6)return drawnPlan(mirrorShapes()[n-6])
+ plans=plans||makePlans()
+ const p=plans[(n-1)%25];doorSet=new Set(p.doors);return p.cells
+}
 function buildMap(){
  const real=Math.random;let seed=level*7919+13
  Math.random=()=>(seed=(seed*16807)%2147483647)/2147483647
@@ -1601,10 +1684,7 @@ function buildMap(){
 function buildHouse(){
  for(const w of world)gl.deleteBuffer(w.obj.b)
  world.length=blocks.length=walls.length=devices.length=0;mesh.length=0;shadowData.length=0
- for(let t=0;t<200;t++){ // reroll until no room has only one way out
-  cells=pickCells(Math.min(12,6+Math.floor((level-1)/4)))
-  if(cells.every(([c,r])=>[...doorSet].filter(k=>k.split('|').includes(c+','+r)).length+(r===2?1:0)>1))break
- }
+ cells=chooseLayout(level)
  const has=(c,r)=>cells.some(u=>u[0]===c&&u[1]===r),types=ROOMS.map((_,i)=>i).sort(()=>Math.random()-.5);let used=0
  const deck=BLOCKS.map((_,i)=>i).sort(()=>Math.random()-.5)
  roomSpots=[...cells.map(([c,r])=>[cellX(c),cellZ(r)]),[0,-18]]
@@ -1617,7 +1697,8 @@ function buildHouse(){
   for(const k of [-1,1]){const o=k*(1.6+l/2);wall(across?x+o:x,across?z:z+o,l,rot,col)}
   arch(x,z,3.2,rot)
  }
- for(let c=0;c<4;c++)for(let r=0;r<3;r++){
+ const COLS=big?6:4,TOP=big?4:2,HW=big?21:14
+ for(let c=0;c<COLS;c++)for(let r=0;r<=TOP;r++){
   const x=cellX(c),z=cellZ(r)
   if(!has(c,r)){solid(x,z,CW,RD,true);box(x,4.09,z,CW,.18,RD,0x39415f,'paper')}
  }
@@ -1629,23 +1710,23 @@ function buildHouse(){
  cells.forEach(([c,r],i)=>{
   const kind=special[i],d=kind==='kitchen'?shutSide(i):0
   const x=cellX(c),z=cellZ(r),col0=WALLC[(c*2+r+deck[0])%WALLC.length]
-  const hall=i<2,room=!hall&&!special[i]?ROOMS[types[used++%types.length]]:null,col=room?room[1]:col0
-  flat(x,0,z,CW,RD,room?room[2]:white,room?'plain':'wood');box(x,4.09,z,CW,.18,RD,0xf0dbc2,'paper')
-  if(!room)rug(hall?0:x,z,hall?8:3.6,hall?5.6:5.4,special[i]==='bed')
+  const hall=i<2,room=!hall&&!special[i]?ROOMS[types[used++%types.length]]:null,col=room?room[1]:hall?WALLC[level%6]:col0
+  flat(x,0,z,CW,RD,white,'wood');box(x,4.09,z,CW,.18,RD,0xf0dbc2,'paper')
+  if(hall)rug(hall?0:x,z,hall?8:3.6,hall?5.6:5.4,special[i]==='bed')
   if(hall)box(x,3.99,z,2.4,.02,3.2,white,'frieze')
   for(const k of [-1,1])box(x+k*3.35,3.91,z,.18,.21,RD,oak)
   if(hall)lamp(x,z)
   // windows and framed paintings on the closed walls
   const linked=(a,b)=>has(a,b)&&doorSet.has(edgeKey([c,r],[a,b]))
-  for(const [shut,px,pz,rot] of [[!linked(c-1,r),x-3.3,z,PI/2],[!linked(c+1,r),x+3.3,z,-PI/2],[r<2&&!linked(c,r+1),x,z-RD/2+.2,0],[!linked(c,r-1)&&i>0,x,z+RD/2-.2,PI]]){
+  for(const [shut,px,pz,rot] of [[!linked(c-1,r),x-3.3,z,PI/2],[!linked(c+1,r),x+3.3,z,-PI/2],[r<TOP&&!linked(c,r+1),x,z-RD/2+.2,0],[!linked(c,r-1)&&i>0,x,z+RD/2-.2,PI]]){
    if(!shut||(d&&px===x+d*3.3))continue
    const pick=room?1:Math.random()
    if(pick<.45)windowFrame(px,pz,rot,1.86)
    else if(pick<.85)painting(px,pz,rot,1.45)
   }
-  if(!(r===0&&c===2))side(x-CW/2,z,RD,false,open(c,r,c-1,r),col)
+  if(i!==1)side(x-CW/2,z,RD,false,open(c,r,c-1,r),col)
   if(!has(c+1,r))side(x+CW/2,z,RD,false,false,col)
-  side(x,z-RD/2,CW,true,r===2||open(c,r,c,r+1),col)
+  side(x,z-RD/2,CW,true,r===TOP||open(c,r,c,r+1),col)
   if(r===0||!has(c,r-1))side(x,z+RD/2,CW,true,false,col)
   if(d)kitchenUnit(x+d*(CW/2-.75),z,d>0?-PI/2:PI/2)
   if(kind==='bed')bed(x-1.95,z+2.45)
@@ -1660,15 +1741,17 @@ function buildHouse(){
   chunk(x,z,10)
  })
  // the yard: snow, fence, trees and a fountain before the exit door
- flat(0,0,-20.3,28,8.6,0xdfe9f7,'plain')
- for(const k of [-1,1]){solidBox(k*14,-20.3,.3,8.6,0x8d5a4a,2.6);solidBox(k*7.85,-24.9,12.3,.3,0x8d5a4a,2.6)}
+ flat(0,0,-20.3,HW*2,8.6,0xdfe9f7,'plain')
+ for(const k of [-1,1]){solidBox(k*HW,-20.3,.3,8.6,0x8d5a4a,2.6);solidBox(k*(HW+1.7)/2,-24.9,HW-1.7,.3,0x8d5a4a,2.6)}
  // close the front of rooms that are missing from the top row
- for(let c=0;c<4;c++)if(!has(c,2))solidBox(cellX(c),-16,CW,.3,0x8d5a4a)
+ for(let c=0;c<COLS;c++)if(!has(c,TOP))solidBox(cellX(c),-16,CW,.3,0x8d5a4a)
  for(const [x,z] of [[-11,-22],[11,-22],[-11.5,-17.6],[11.5,-17.6]]){box(x,.8,z,.35,1.6,.35,0x5b3a22,'wood');ball(x,2.1,z,.9,.9,.9,0x3f6b52);ball(x,2.8,z,.6,.55,.6,0xeef5ff);solid(x,z,.6,.6)}
  const fx=Math.random()<.5?-3.5:3.5;box(fx,.3,-20.3,2.4,.6,2.4,0x6f8fb8);box(fx,.62,-20.3,2,.06,2,0x9fd4ff);box(fx,1,-20.3,.35,.9,.35,0xcfd8e8);solid(fx,-20.3,2.4,2.4)
  snowman(-fx,-21)
- for(const k of [-1,1])windowFrame(k*13.8,-20.3,-k*PI/2,1.86)
- chunk(0,-20.3,17)
+ for(const k of [-1,1])windowFrame(k*(HW-.2),-20.3,-k*PI/2,1.86)
+ const hedges=[[],[[-8,.7,4]],[[8,.7,4]],[[-8,.7,4],[8,.7,4]],[[0,6,.7]],[[-7,4,.7],[7,4,.7]]][level%6]
+ for(const [x,w,d] of hedges){box(x,.8,-20.3,w,1.6,d,0x2f6b45);box(x,1.65,-20.3,w,.12,d,0xeef5ff);solid(x,-20.3,w,d,true)}
+ chunk(0,-20.3,HW+3)
  gl.deleteBuffer(shadeMesh.b);shadeMesh=upload(shadowData);bakeContacts()
 }
 function newBrain(){coatUntil=0;stamina=100;runExhausted=false;updateRunRing(false);wasTea=rage=0;for(const d of devices)d.lit=false;brain={st:100,tired:0,stop:0,mode:'patrol',x:0,z:0,wait:0,lost:0,queue:[],knows:null,inAt:0};waves=[];wasBox=null;wasActive=0;throwAt=0;beat=0;}
@@ -1777,7 +1860,7 @@ function drawMap(){
  let g=radar,p=player,t=11.7
  g.clearRect(0,0,390,390);g.save();g.translate(195,195);g.rotate(-p.yaw)
  g.scale(t,t);g.translate(-p.x,-p.z)
-  g.fillStyle='#5a83b251';for(const [c,r] of cells)g.fillRect(cellX(c)-CW/2,cellZ(r)-RD/2,CW,RD);g.fillStyle='#c5e4ff44';g.fillRect(-14,-24.6,28,8.6);g.fillStyle='#5a83b251'
+  g.fillStyle='#5a83b251';for(const [c,r] of cells)g.fillRect(cellX(c)-CW/2,cellZ(r)-RD/2,CW,RD);g.fillStyle='#c5e4ff44';g.fillRect(big?-21:-14,-24.6,big?42:28,8.6);g.fillStyle='#5a83b251'
  for(let o of blocks){g.fillStyle=o.wall?'#cfebfe':'#85b0dd55';g.fillRect(o.l-.09,o.t-.09,o.w+.18,o.d+.18)}
  function dot(x,z,r,c,square=false){
   g.fillStyle=c;g.strokeStyle='#152448';g.lineWidth=.185;g.beginPath()
@@ -2119,7 +2202,6 @@ function drawShop(msg=''){
 const shopBtn=document.createElement('button');shopBtn.id='shopBtn';shopBtn.textContent='فروشگاه';$('choices').appendChild(shopBtn)
 shopBtn.onclick=()=>{drawShop();shopBox.hidden=false}
 // 2: landscape only
-addEventListener('click',()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}})
 // rotate message only while a round is running or paused, never on menus
 const turn=document.createElement('div');turn.textContent='گوشی را افقی بگیر';turn.style.cssText='display:none;position:fixed;inset:0;z-index:100;background:#0b1024;color:#ffb347;font:bold 24px L,sans-serif;align-items:center;justify-content:center;direction:rtl';document.body.appendChild(turn)
 setInterval(()=>{
@@ -2135,7 +2217,6 @@ $('sound').onclick=()=>{
  $('sound').querySelector('use').setAttribute('href',muted?'#mute':'#vol')
  $('sound').setAttribute('aria-pressed',String(muted));if(!muted)sfx('tap')
 }
-
 for(let button of [$('action'),$('interact')]){
  button.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){e.preventDefault();use()}})
  button.addEventListener('click',e=>{if(!e.detail||e.pointerType==='mouse'||!mobile)use()})
